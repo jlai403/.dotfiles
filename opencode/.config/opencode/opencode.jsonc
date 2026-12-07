@@ -10,6 +10,7 @@
   "provider": {
     // Detected opencode-go authentication; opencode-quota added this global provider declaration.
     "opencode-go": {},
+    "openrouter": {},
     "ollama": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Ollama (ollama.ts.jlai.ca)",
