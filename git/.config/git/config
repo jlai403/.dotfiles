@@ -1,7 +1,7 @@
 [user]
 	name = Joey Lai
 	email = 3282127+jlai403@users.noreply.github.com
-	signingKey = ~/.ssh/id_ed25519
+	signingKey = ~/.ssh/ghjlai.pub
 
 [url "git@github.com:jlai403"]
 	insteadOf = https://github.com/jlai403
