@@ -33,6 +33,9 @@ const BINDINGS = [
   ["J", "Next space", "space.next", {}, true],
   ["K", "Previous space", "space.prev", {}, true],
   ["z", "Zoom pane", "pane.zoom"],
+  // TUI parity: resize_mode is prefix+r, then hjkl/arrows. A frameless 1×1
+  // mod holds the keys and the app's toast names the mode — no panel.
+  ["r", "Resize pane · hjkl/arrows", "mod.open", { name: "resize-jl" }],
   // TUI parity: workspace_picker is prefix+w, then a digit jumps to space N.
   // w starts a short goto mode here: 1–9 select spaces, any other key falls
   // back to the built-in picker mod for by-name lookup. g stays a picker.
@@ -107,6 +110,8 @@ export default class TmuxPrefix extends View {
       if (plain && /^[1-9]$/.test(key)) return run("space.select", { index: Number(key) });
       return run("mod.open", { name: "picker" });
     }
+    // Resize mode lives in its own frameless mod (resize-jl): `r` is a normal
+    // binding below, so nothing here renders while resizing.
     if (plain && key === "w") {
       this.repeat = false;
       this.goto = true;
@@ -152,9 +157,9 @@ export default class TmuxPrefix extends View {
       .child(h_flex().justify_between().child(div().font_semibold().child(
         this.goto ? "Goto space · 1–9 (else picker)" : this.repeat ? `Repeat · ${REPEAT_MS} ms` : `${PREFIX_LABEL} · waiting for a key`))
         .child(div().text_color(t.muted).child("Esc cancel · ^Space send prefix")))
-      .child(v_flex().h(280).min_h(0).overflow_y_scrollbar().children(rows.map(([key, label, , , repeatable]) =>
+      .child(v_flex().h(320).min_h(0).overflow_y_scrollbar().children(rows.map(([key, label, , , repeatable]) =>
         h_flex().h(20).flex_none().items_center().gap(12).child(div().w(40).text_color(t.accent).child(key))
           .child(div().flex_1().child(label)).child(div().text_color(t.dim).child(repeatable ? "repeat" : "")))))
-      .child(div().text_color(t.muted).child("0–9 tabs (0 = 10) · arrows focus · w goto space · g picker · ? all bindings"));
+      .child(div().text_color(t.muted).child("0–9 tabs (0 = 10) · arrows focus · r resize · w goto space · g picker · ? all bindings"));
   }
 }

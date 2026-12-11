@@ -80,7 +80,7 @@ brew "lazygit"
 # Find what models run on your hardware
 brew "llmfit"
 # Next-gen compiler infrastructure
-brew "llvm@15", link: true
+brew "llvm@15", link: false
 # Tools for zmodem/xmodem/ymodem file transfer
 brew "lrzsz"
 # Polyglot runtime manager (asdf rust clone)
