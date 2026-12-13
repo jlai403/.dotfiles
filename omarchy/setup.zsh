@@ -334,12 +334,6 @@ _os_configure() {
     # blinds its own detector). The file is the durable "hybrid GPU" marker.
     if [[ -f /etc/modprobe.d/blacklist-amdgpu.conf ]] \
       || lspci -nn 2>/dev/null | grep -qE '1002:7340|1002:ab38'; then
-      # Migration: drop the previous vgaswitcheroo method (its 30s debugfs
-      # wait would stall a boot where amdgpu never loads).
-      sudo systemctl disable --now amdgpu-off.service 2>/dev/null
-      sudo rm -f /etc/systemd/system/amdgpu-off.service
-      sudo rm -f /etc/systemd/system/multi-user.target.wants/amdgpu-off.service
-
       local amdgpu_stamp="$DOTS_DIR/.stow-state/markers/amdgpu-blacklist-initcpio"
       local amdgpu_conf="$DOTS_DIR/omarchy/amdgpu-off/etc/modprobe.d/blacklist-amdgpu.conf"
       local amdgpu_md5="$(md5sum "$amdgpu_conf" | cut -d' ' -f1)"
