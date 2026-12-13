@@ -7,6 +7,13 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "ssh_connections": [
+    {
+      "host": "debian-opencode.lan.jump",
+      "nickname": "lxc-deb-opencode",
+      "projects": [{ "paths": ["/root/development/proxmox-scripts"] }],
+    },
+  ],
   "diff_view_style": "split",
   "format_on_save": "off",
   "icon_theme": {
