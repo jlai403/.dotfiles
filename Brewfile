@@ -11,14 +11,13 @@ tap "manaflow-ai/cmux"
 tap "modem-dev/tap"
 tap "nikitabobko/tap", trusted: true
 tap "oven-sh/bun"
-tap "pch/tap"
 tap "steipete/tap"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@3"
 # Securely store and access AWS credentials in development environments
 brew "aws-vault"
 # Official Amazon AWS command-line interface
 brew "awscli"
+# Cryptography and SSL/TLS Toolkit
+brew "openssl@3"
 # Microsoft Azure CLI 2.0
 brew "azure-cli"
 # Clone of cat(1) with syntax highlighting and Git integration
@@ -34,7 +33,7 @@ brew "diff-so-fancy"
 # Tool for managing dock items
 brew "dockutil"
 # .NET Core
-brew "dotnet", link: false
+brew "dotnet"
 # Embeddable SQL OLAP Database Management System
 brew "duckdb"
 # Utilities for the ext2, ext3, and ext4 file systems
@@ -49,8 +48,6 @@ brew "ffmpeg"
 brew "freetds"
 # Command-line fuzzy finder written in Go
 brew "fzf"
-# Interact with Google Gemini AI models from the command-line
-brew "gemini-cli"
 # GitHub command-line tool
 brew "gh"
 # Distributed revision control system
@@ -80,7 +77,7 @@ brew "lazygit"
 # Find what models run on your hardware
 brew "llmfit"
 # Next-gen compiler infrastructure
-brew "llvm@15", link: false
+brew "llvm@15"
 # Tools for zmodem/xmodem/ymodem file transfer
 brew "lrzsz"
 # Polyglot runtime manager (asdf rust clone)
@@ -133,7 +130,7 @@ brew "zoxide"
 brew "zsh-autosuggestions"
 # Fish shell like syntax highlighting for zsh
 brew "zsh-syntax-highlighting"
-# The AI coding agent built for the terminal.
+# OpenCode V2 - the AI coding agent for the terminal
 brew "anomalyco/tap/opencode-v2", trusted: true
 # A retro terminal music player inspired by Winamp 2.x
 brew "bjarneo/cliamp/cliamp", trusted: true
@@ -155,6 +152,8 @@ cask "1password-cli"
 cask "nikitabobko/tap/aerospace"
 # Agent orchestration platform
 cask "antigravity"
+# Terminal interface for Antigravity agents
+cask "antigravity-cli"
 # Application uninstaller
 cask "appcleaner"
 # Command-line security layer for developer environments
@@ -177,14 +176,14 @@ cask "docker-desktop"
 cask "doll"
 # Developer platform
 cask "dotnet-runtime"
+# Hack patched with Nerd Fonts developer icons
 cask "font-hack-nerd-font"
+# JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
 # Desktop client for GitHub repositories
 cask "github"
-# Voice dictation: Anomaly hex, local on-device transcription (hold key, speak, paste)
-cask "anomalyco/tap/hex"
 # Web browser
 cask "google-chrome"
 # Convert your caps lock key or any of your modifier keys to the hyper key
@@ -196,7 +195,6 @@ cask "notion"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
 # Control your tools with a few keystrokes
-cask "rawmakase"
 cask "raycast"
 # Plugin for AWS CLI to start and end sessions that connect to managed instances
 cask "session-manager-plugin"
@@ -215,5 +213,3 @@ cask "zed"
 # Gecko based web browser
 cask "zen"
 uv "headroom-ai[all]"
-npm "@ai-sdk/openai-compatible"
-npm "typescript"
