@@ -117,7 +117,15 @@ cleartf() {
     -print -exec rm -rf {} +
 }
 # python
-alias svenv='source .venv/bin/activate'
+svenv() {
+  if [[ ! -f .venv/bin/activate ]]; then
+    read -q "?No virtualenv at $PWD/.venv. Create it? [Y/n] "
+    print
+    [[ $REPLY == [nN] ]] && return
+    python3 -m venv .venv || return
+  fi
+  source .venv/bin/activate
+}
 
 # docker
 alias dc='docker-compose'
