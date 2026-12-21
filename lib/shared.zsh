@@ -11,6 +11,8 @@ _stow_shared() {
 }
 
 _link_zshrc() {
+  [[ -L ~/.zshrc && "$(readlink -f ~/.zshrc 2>/dev/null)" == "$DOTS_DIR"/* ]] && return 0
+
   echo "${BGREEN}Updating .zshrc...${NC}"
 
   if ! grep -q '# Load .dotfiles zsh configs' ~/.zshrc; then
@@ -66,11 +68,12 @@ _setup_agents() {
   # stowing them would freeze herdr-managed versions in the repo. Provision them
   # first so fresh machines get the current integration without tracking herdr's
   # glue, then clear the config files it rewrote so the stowed versions win.
+  # Leave opencode.json alone: it is generated machine-local config from the
+  # private MCP loader, not a herdr/codegraph rewrite.
   if _have herdr; then
     herdr integration install opencode >/dev/null
   fi
-  rm -f ~/.config/opencode/opencode.json ~/.config/opencode/opencode.jsonc \
-    ~/.config/opencode/tui.jsonc
+  rm -f ~/.config/opencode/opencode.jsonc ~/.config/opencode/tui.jsonc
   _stow opencode
 }
 

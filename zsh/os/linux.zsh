@@ -19,3 +19,17 @@ export NVM_COMPLETION=""
 export PATH="$HOME/.local/bin:$HOME/.bun/bin:/usr/bin:$PATH"
 
 ZSH_PLUGIN_DIRS=("/usr/share/zsh/plugins")
+
+_mise_lazy_activate() {
+  local dir="$PWD"
+  while [[ "$dir" != "/" ]]; do
+    if [[ -f "$dir/.mise.toml" || -f "$dir/mise.toml" ]]; then
+      add-zsh-hook -D precmd _mise_lazy_activate
+      add-zsh-hook -D chpwd _mise_lazy_activate
+      eval "$(mise activate zsh)"
+      return
+    fi
+    dir="${dir:h}"
+  done
+}
+chpwd_functions+=(_mise_lazy_activate)

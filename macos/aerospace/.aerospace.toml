@@ -1,5 +1,6 @@
-# Place a copy of this config to ~/.aerospace.toml
-# After that, you can edit ~/.aerospace.toml to your liking
+# Config version 2: unlocks explicit `persistent-workspaces`
+# See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+config-version = 2
 
 # You can use it to add commands that run after AeroSpace startup.
 # 'after-startup-command' is run after 'after-login-command'
@@ -7,11 +8,14 @@
 after-startup-command = ['exec-and-forget borders active_color=0xff7aa2f7 inactive_color=0xff494d64 width=4.0']
 
 # Start AeroSpace at login
-start-at-login = true 
+start-at-login = true
+
+# Reload the config automatically when this file is saved
+auto-reload-config = true
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
-enable-normalization-flatten-containers = true  
-enable-normalization-opposite-orientation-for-nested-containers = true 
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
 
 # See: https://nikitabobko.github.io/AeroSpace/guide#layouts
 # The 'accordion-padding' specifies the size of accordion padding
@@ -37,7 +41,13 @@ on-focus-changed = ['move-mouse window-lazy-center']
 # You can effectively turn off macOS "Hide application" (cmd-h) feature by toggling this flag
 # Useful if you don't use this macOS feature, but accidentally hit cmd-h or cmd-alt-h key
 # Also see: https://nikitabobko.github.io/AeroSpace/goodies#disable-hide-app
-automatically-unhide-macos-hidden-apps = true 
+automatically-unhide-macos-hidden-apps = true
+
+# Workspaces that stay alive even when empty. `config-version = 2` falls back to
+# [] instead of inferring the list from the `workspace <name>` bindings, so it
+# must be explicit: covers 1-5, a/e/w/c/n/d/m bindings. `e` is pinned to the
+# secondary monitor, and a killed-when-empty workspace would lose that pin.
+persistent-workspaces = ["1", "2", "3", "4", "5", "a", "e", "w", "c", "n", "d", "m"]
 
 # Possible values: (qwerty|dvorak|colemak)
 # See https://nikitabobko.github.io/AeroSpace/guide#key-mapping
@@ -53,47 +63,44 @@ automatically-unhide-macos-hidden-apps = true
 #                 See:
 #                 https://nikitabobko.github.io/AeroSpace/guide#assign-workspaces-to-monitors
 [gaps]
-    inner.horizontal = 10 
+    inner.horizontal = 10
     inner.vertical =   10
-    outer.left =       10 
+    outer.left =       10
     outer.bottom =     10
     outer.top =        10
     outer.right =      10
 
 [[on-window-detected]]
-if.app-id="com.mitchellh.ghostty"
-run= [
-  "layout tiling",
-]
+if = 'test %{app-bundle-id} = com.mitchellh.ghostty'
+run = 'layout tiling'
 
 [[on-window-detected]]
-if.app-name-regex-substring = '1password'
+if = 'test %{app-name} ~= 1password'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'finder'
+if = 'test %{app-name} ~= finder'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'SwiftBar'
+if = 'test %{app-name} ~= SwiftBar'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'Activity Monitor'
+if = 'test %{app-name} ~= "Activity Monitor"'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'MongoDB Compass'
+if = 'test %{app-name} ~= "MongoDB Compass"'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'GitHub'
+if = 'test %{app-name} ~= GitHub'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'Calendar'
+if = 'test %{app-name} ~= Calendar'
 run = 'layout floating'
-
 
 [workspace-to-monitor-force-assignment]
   e = 'secondary'
@@ -121,16 +128,6 @@ run = 'layout floating'
 
     # All possible commands: https://nikitabobko.github.io/AeroSpace/commands
 
-    # See: https://nikitabobko.github.io/AeroSpace/commands#exec-and-forget
-    # You can uncomment the following lines to open up terminal with alt + enter shortcut
-    # (like in i3)
-    # alt-enter = '''exec-and-forget osascript -e '
-    # tell application "Terminal"
-    #     do script
-    #     activate
-    # end tell'
-    # '''
-    
     # See: https://nikitabobko.github.io/AeroSpace/commands#layout
     alt-slash = 'layout tiles horizontal vertical'
     alt-comma = 'layout accordion horizontal vertical'
@@ -176,7 +173,7 @@ run = 'layout floating'
     # specific workspaces
     alt-cmd-ctrl-a = 'move-node-to-workspace a'
     alt-cmd-ctrl-e = 'move-node-to-workspace e'
-    alt-cmd-ctrl-w = 'move-node-to-workspace w' 
+    alt-cmd-ctrl-w = 'move-node-to-workspace w'
     alt-cmd-ctrl-c = 'move-node-to-workspace c'
     alt-cmd-ctrl-n = 'move-node-to-workspace n'
     alt-cmd-ctrl-d = 'move-node-to-workspace d'
@@ -229,20 +226,5 @@ run = 'layout floating'
 
     down = 'volume down'
     up = 'volume up'
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     shift-down = ['volume set 0', 'mode main']
