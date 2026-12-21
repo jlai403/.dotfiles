@@ -23,6 +23,8 @@ _stow_gui() {
 }
 
 _link_zshrc() {
+  [[ -L ~/.zshrc && "$(readlink -f ~/.zshrc 2>/dev/null)" == "$DOTS_DIR"/* ]] && return 0
+
   echo "${BGREEN}Updating .zshrc...${NC}"
 
   if ! grep -q '# Load .dotfiles zsh configs' ~/.zshrc; then

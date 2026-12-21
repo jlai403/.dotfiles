@@ -1,0 +1,27 @@
+#!/bin/bash
+# Release t2fanrd's fan override for the sleep window (see AGENTS.md, t2-fan-sleep).
+
+case "$1" in
+  pre)
+    systemctl stop t2fanrd 2>/dev/null || true
+    # Hand fans back to SMC firmware. Kernel 7.3+ binds macsmc_hwmon, whose
+    # hand-back is the fan_control module param; 7.2 applesmc uses fan*_manual.
+    if [[ -w /sys/module/macsmc_hwmon/parameters/fan_control ]]; then
+      echo 0 > /sys/module/macsmc_hwmon/parameters/fan_control
+    else
+      smc=$(dirname "$(find /sys/devices -maxdepth 8 -name fan1_manual -print -quit 2>/dev/null)")
+      if [[ -d "$smc" ]]; then
+        for f in "$smc"/fan?_manual; do echo 0 > "$f"; done
+      fi
+    fi
+    ;;
+  post)
+    # Re-assert userspace control before the daemon starts (macsmc only;
+    # the applesmc daemon sets fan*_manual itself at startup).
+    if [[ -w /sys/module/macsmc_hwmon/parameters/fan_control ]]; then
+      echo 1 > /sys/module/macsmc_hwmon/parameters/fan_control
+    fi
+    systemctl start t2fanrd 2>/dev/null || true
+    ;;
+esac
+exit 0

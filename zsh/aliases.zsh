@@ -55,6 +55,57 @@ function awsv() {
 	aws-vault exec "$@" -- zsh -i
 }
 
+function _awsv() {
+	local -a matches
+	if [[ ${words[CURRENT-1]} == (-d|--duration) ]]; then
+		matches=(1h 2h 4h 8h 12h)
+	else
+		matches=(${(f)"$(aws-vault --completion-bash exec "${(@)words[2,CURRENT]}" 2>/dev/null)"})
+	fi
+	compadd -a matches
+}
+if (( $+functions[compdef] )); then
+	compdef _awsv awsv
+fi
+
+if (( $+commands[fzf] )) && [[ -o interactive ]]; then
+	_awsv_select() {
+		local -a profiles
+		local cur choice
+		cur=${LBUFFER##*[[:space:]]}
+		profiles=(${(f)"$(aws-vault --completion-bash exec '' 2>/dev/null)"})
+		(( ${#profiles} )) || return
+		choice=$(print -rl -- "${profiles[@]}" | fzf --height=40% --reverse --border=rounded --query="$cur" --prompt='aws profile> ') || return
+		LBUFFER="${LBUFFER[1,-${#cur}-1]}$choice"
+		zle accept-line
+	}
+fi
+
+if [[ -o interactive ]]; then
+	_awsv_tab() {
+		local -a toks
+		local cur
+		toks=(${(z)LBUFFER})
+		cur=${LBUFFER##*[[:space:]]}
+		if [[ $toks[1] == awsv && $LBUFFER == *[[:space:]]* ]]; then
+			if [[ $toks[-1] == (-d|--duration) || ( -n $cur && $toks[-2] == (-d|--duration) ) ]]; then
+				_dots_ensure_completions
+				zle expand-or-complete
+			elif (( $+functions[_awsv_select] )); then
+				_awsv_select
+			else
+				_dots_ensure_completions
+				zle expand-or-complete
+			fi
+		else
+			_dots_ensure_completions
+			zle expand-or-complete
+		fi
+	}
+	zle -N _awsv_tab
+	bindkey '^I' _awsv_tab
+fi
+
 function awsv_add_role() {
 	local profile_name role_arn source_profile region
 	local config_file="${HOME}/.aws/config"
@@ -120,7 +171,7 @@ cleartf() {
     -print -exec rm -rf {} +
 }
 # python
-svenv() {
+function svenv {
   if [[ ! -f .venv/bin/activate ]]; then
     read -q "?No virtualenv at $PWD/.venv. Create it? [Y/n] "
     print

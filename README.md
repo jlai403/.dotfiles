@@ -19,12 +19,12 @@ cd ~/.dotfiles
 
 | Flag | Description |
 |------|-------------|
-| (none) | Stow all packages, update `.zshrc`, set wallpaper |
+| (none) | Stow all packages (macOS tracks `~/.zshrc` via `macos/zshrc`), set wallpaper |
 | `--apps` | Install OS packages — `Brewfile` on macOS, `omarchy/Pkgfile` via yay on Omarchy (bootstraps `yay` if missing) — plus global bun packages |
 | `--osx` | Apply macOS defaults (Dock, trackpad, keyboard, login items) |
 | `--profile <name>` | Force a platform dir (`macos`, `omarchy`, `debian`) instead of detecting from the kernel and `/etc/os-release` |
 
-On Omarchy, `./main.zsh` additionally runs `mise install` (tools declared in `omarchy/mise/.config/mise/config.toml`), sets the login shell to zsh (`sudo chsh -s /usr/bin/zsh`), and prepends the omarchy-zsh base to `~/.zshrc` (so completion, history, and omarchy's functions load).
+On Omarchy, `./main.zsh` additionally runs `mise install` (tools declared in `omarchy/mise/.config/mise/config.toml`), sets the login shell to zsh (`sudo chsh -s /usr/bin/zsh`), and prepends the omarchy-zsh base to `~/.zshrc` (so completion, history, and omarchy's functions load). On macOS `~/.zshrc` is the tracked `macos/zshrc` stow package instead; `_link_zshrc` skips it.
 
 ### Backup/Restore
 
@@ -61,7 +61,7 @@ Three layers, two mechanisms:
 - `_os_configure` — services, mise, Tailscale, privileged `/etc` stows
 - `_os_finalize` — wallpaper + macOS defaults (`--osx`)
 
-Shared steps live in `lib/shared.zsh` (`_stow_portable`, `_stow_gui`, `_link_zshrc`, `_setup_agents`, `_setup_ssh`, `_setup_private`); stow helpers in `lib/stow.zsh` (`_stow` for root packages, `_stow_platform` for the current OS dir). Root packages split in two: `_stow_portable` (every platform: `git`, `starship`, `inputrc`, `herdr`) runs from the main pipeline; `_stow_gui` (desktop terminals, editors, TUI apps) is called by `macos`/`omarchy` `_os_stow_packages`. Every `$OS_DIR` package — including the per-OS `ghostty`/`mise`/`ssh` overrides — is stowed from that OS's `_os_stow_packages`.
+Shared steps live in `lib/shared.zsh` (`_stow_portable`, `_stow_gui`, `_link_zshrc`, `_setup_agents`, `_setup_ssh`, `_setup_private`); stow helpers in `lib/stow.zsh` (`_stow` for root packages, `_stow_platform` for the current OS dir). Root packages split in two: `_stow_portable` (every platform: `git`, `starship`, `inputrc`, `herdr`) runs from the main pipeline; `_stow_gui` (desktop terminals, editors, TUI apps) is called by `macos`/`omarchy` `_os_stow_packages`. Every `$OS_DIR` package — including the per-OS `ghostty`/`mise`/`ssh` overrides plus `zshrc` — is stowed from that OS's `_os_stow_packages`.
 
 The shell mirrors this: shared `zsh/*.zsh` modules with **one OS file per OS** — `zsh/os/darwin.zsh` / `zsh/os/linux.zsh` / `zsh/os/debian.zsh` — each sourced if present, so the shared files contain no platform branching. `uname -s` is `Linux` for every distro, so `linux.zsh` dispatches to `debian.zsh` when `/etc/os-release` is not Arch. `typeset -U PATH` keeps prepends deduped across re-sources and nested shells.
 
@@ -90,6 +90,7 @@ Symlinked to home/config directories via GNU Stow. Root packages stow on every p
 | `hypr` | Hyprland user overrides (bindings, input, monitors) | Omarchy |
 | `omarchy-shell` | Omarchy shell config (shell.json, hooks, defaults) | Omarchy |
 | `mise` | mise tool manifest (`config.toml`) | Omarchy, Debian |
+| `zshrc` | `~/.zshrc` startup (cached tool init, lazy completions) | macOS |
 | `keyd` | Hyper key (CapsLock = Hyper hold / Esc tap) | Omarchy |
 | `fcitx5` | XCompose IME | Omarchy |
 | `uwsm` | Desktop-session env | Omarchy |
@@ -99,6 +100,7 @@ Symlinked to home/config directories via GNU Stow. Root packages stow on every p
 Modular configs sourced from `~/.zshrc`:
 
 - `zsh/os/darwin.zsh` / `zsh/os/linux.zsh` — the only OS-aware shell files (PATH, SSH agent, Homebrew/mise, plugin dirs, mac-only aliases); sourced if present
+- `zsh/boot.zsh` — cached tool-init loader (`starship`/`atuin`/`zoxide`) and lazy completion initialization
 - `zsh/exports.zsh` — environment variables, PATH, tool init (pyenv, NVM lazy-load)
 - `zsh/aliases.zsh` — aliases and utility functions
 - `zsh/sources.zsh` — plugin sourcing (autosuggestions, syntax-highlighting)

@@ -347,30 +347,19 @@ o.bind("switch:off:Lid Switch", "Lid open: reconcile displays (deferred while lo
   hl.exec_cmd([[ [ "$(omarchy-shell lock isLocked 2>/dev/null)" = "true" ] || omarchy-hyprland-monitor-clamshell ]])
 end, { locked = true })
 
--- Hex voice dictation (local shim): the official option lands after omarchy
--- 4.0.6 (Setup > Defaults > Dictation -> Hex) and binds these same keys, so
--- delete this whole block after switching — keeping both would double-fire.
--- hex-dictation (~/.local/bin) is the adapter: its stop leg grabs the
--- transcript with --print (hex's bare-Ctrl+V paste is ignored by terminals)
--- and types it via omarchy-clipboard-paste-text.
---
--- Toggle on LEFT Option + Space only: push-to-talk needs press+release
--- binds on one key, and this Hyprland build only fires the press leg (the
--- release-flagged bind tested dead; see session log) — plus a bare-Cmd bind
--- chirped on every Cmd+letter chord. Hold-to-talk returns when omarchy
--- ships the official hex option and its bind_hold helper.
+-- Hex voice dictation (local shim until omarchy ships `omarchy-dictation-hex`).
+-- hex-dictation (~/.local/bin) is the adapter: its stop leg grabs the transcript
+-- with --print (hex's bare-Ctrl+V paste is ignored by terminals) and types it
+-- via omarchy-clipboard-paste-text.
 if o.cmd_present("hex") then
   o.bind("ALT + SPACE", "Toggle dictation", "hex-dictation toggle")
   -- Push-to-talk on Fn/globe: keyd rewrites KEY_FN (evdev 464, beyond xkb's
   -- 255-keycode universe — unbindable by Hyprland directly) to F13, which is
   -- otherwise unused. Matches the macOS muscle memory (hold fn + speak).
-  -- Why other "free single keys" failed: right Cmd shares left Cmd's scancode
-  -- (keyd monitor), the F-row is the Touch Bar (screen taps → virtual keys,
-  -- which Hyprland binds ignore), and bare-press PTT legs only fire with
-  -- non_consuming = true (any consuming press bind swallows the release).
   -- Bound by raw keycode: the default evdev xkb map gives the F13 keycode no
-  -- keysym (it's FK16), so the "F13" keysym never matched — the third
-  -- keysym-trap of this key hunt.
-  o.bind("code:191", "Start dictation (push-to-talk)", "hex-dictation start", { non_consuming = true })
-  o.bind("code:191", "Stop dictation (push-to-talk)", "hex-dictation stop", { non_consuming = true, release = true })
+  -- keysym (it's FK16), so the "F13" keysym never matched.
+  -- bind_hold marks the release leg transparent/ignore_mods/non_consuming and
+  -- only runs it after its own press; a plain release bind goes silent once
+  -- another key or modifier changes during the hold.
+  o.bind_hold("code:191", "Start dictation (push-to-talk)", "hex-dictation start", "Stop dictation (push-to-talk)", "hex-dictation stop", { ignore_mods = true })
 end
