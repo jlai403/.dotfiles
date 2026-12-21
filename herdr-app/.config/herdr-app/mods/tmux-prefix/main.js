@@ -33,6 +33,7 @@ const BINDINGS = [
   ["J", "Next space", "space.next", {}, true],
   ["K", "Previous space", "space.prev", {}, true],
   ["z", "Zoom pane", "pane.zoom"],
+  ["[", "Copy mode", "mod.open", { name: "copy-mode" }],
   // TUI parity: resize_mode is prefix+r, then hjkl/arrows. A frameless 1×1
   // mod holds the keys and the app's toast names the mode — no panel.
   ["r", "Resize pane · hjkl/arrows", "mod.open", { name: "resize-jl" }],
