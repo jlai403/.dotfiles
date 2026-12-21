@@ -11,7 +11,7 @@ _os_install_apps() {
 }
 
 _os_stow_packages() {
-  _stow_platform aerospace borders ghostty mise ssh zed
+  _stow_platform aerospace borders ghostty mise ssh zed zshrc
 
   # Vendored borders binary (no dotfiles-package copy step).
   mkdir -p ~/.local/bin
