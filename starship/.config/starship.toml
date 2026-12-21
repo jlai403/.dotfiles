@@ -2,7 +2,7 @@
 command_timeout = 200
 
 format = """
-${custom.cwd}$git_branch$git_status${custom.venv}$nodejs$bun$rust$deno$aws$cmd_duration
+${directory}$git_branch$git_status${custom.venv}$nodejs$bun$rust$deno$aws$cmd_duration
 $character"""
 
 right_format = "$battery$time"
@@ -19,23 +19,11 @@ style = "bold #ff757f"
 threshold = 100
 style = "#636da6"
 
-[custom.cwd]
-when = true
-shell = ["sh"]
-format = "[$output]($style) "
+[directory]
+truncate_to_repo = true
+truncation_length = 0
+format = "[ $path]($style) "
 style = "bold #82aaff"
-command = '''
-if root=$(git rev-parse --show-toplevel 2>/dev/null); then
-  printf '\357\204\246 %s%s\n' "$(basename "$root")" "${PWD#"$root"}"
-else
-  case "$PWD" in
-    "$HOME") d="~" ;;
-    "$HOME"/*) d="~${PWD#"$HOME"}" ;;
-    *) d="$PWD" ;;
-  esac
-  printf '%s\n' "$d" | awk -F/ '{ if (NF > 3) printf "…/%s/%s/%s\n", $(NF-2), $(NF-1), $NF; else print }'
-fi
-'''
 
 [git_branch]
 symbol = ""
