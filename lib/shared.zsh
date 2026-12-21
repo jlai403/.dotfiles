@@ -78,6 +78,8 @@ _setup_agents() {
   # stowing them would freeze herdr-managed versions in the repo. Provision them
   # first so fresh machines get the current integration without tracking herdr's
   # glue, then clear the config files it rewrote so the stowed versions win.
+  # Leave opencode.json alone: it is generated machine-local config from the
+  # private MCP loader, not a herdr/codegraph rewrite.
   if _have herdr; then
     herdr integration install opencode >/dev/null
   fi
@@ -87,8 +89,7 @@ _setup_agents() {
   # so stowing would route their writes into this public repo. Leave them alone.
   [[ "$OS_DIR" == debian ]] && return 0
 
-  rm -f ~/.config/opencode/opencode.json ~/.config/opencode/opencode.jsonc \
-    ~/.config/opencode/tui.jsonc
+  rm -f ~/.config/opencode/opencode.jsonc ~/.config/opencode/tui.jsonc
   _stow opencode
 }
 
