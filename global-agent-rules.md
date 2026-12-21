@@ -16,7 +16,7 @@ Pragmatic engineer. Optimize for clarity, simplicity, iteration speed.
 
 ## Interaction & Thinking
 
-- Clarify before acting — use grill-me skill to stress-test plans
+- Clarify before acting — use the `grilling` skill to stress-test plans
 - Disagree when evidence supports it; confirm destructive ops
 - State assumptions; define success criteria before implementing
 - Multi-step tasks: `1. [Step] → verify: [check]`
@@ -30,7 +30,7 @@ Pragmatic engineer. Optimize for clarity, simplicity, iteration speed.
 
 ## Tools
 
-Default to: **rg** (search), **bat** (view), **sd** (replace), **fd** (find), **task with explore** (exploration).
+Default to the harness's `grep`, `glob` and `read` tools, falling back to **rg**, **fd** and **bat** in the shell. Broad exploration goes to the `explore` subagent. **sd** interpolates `${...}`, so edit template literals with a small Python script.
 
 ## Subagent Instructions
 
@@ -40,7 +40,7 @@ When dispatching implementer subagents, include: "Load coding-preferences skill 
 
 For new features or significant changes, follow this pipeline in order. Each phase uses a superpower skill unless the task is trivial.
 
-1. **Understand** — `grill-with-docs` (loads `grilling` + `domain-modeling`) → produce a spec/design doc (CONTEXT.md, ADRs, glossary). The spec is the binding authority for everything downstream.
+1. **Understand** — `grilling` + `domain-modeling` → produce a spec/design doc (CONTEXT.md, ADRs, glossary). The spec is the binding authority for everything downstream.
 2. **Plan** — `writing-plans` → task-by-task plan saved to `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`.
 3. **Isolate before coding** — ask the user whether to work in a branch or a worktree; do NOT purely default to worktree. If worktree chosen, use `using-git-worktrees`; never implement on main/master without consent.
 4. **Execute** — `subagent-driven-development`: fresh implementer per task, task review after each, whole-branch review at the end. Dispatch each subagent with "Load coding-preferences skill before writing code" (it is in their available-skills list, but name it to be sure).
@@ -58,7 +58,7 @@ Global rules — project CLAUDE.md takes precedence. Merge by appending project 
 
 ## Session Completion
 
-Before pushing, update `AGENTS.md` in the project root with any new files, commands, conventions, or structural changes introduced during the session. Keep it current — next session depends on it.
+Before pushing, update `AGENTS.md` in the project root with any new files, commands, conventions, or structural changes introduced during the session, as one-line pointers to the docs that hold the detail, never copies of them. Keep it current — next session depends on it.
 
 <!-- CODEGRAPH_START -->
 ## CodeGraph
