@@ -24,7 +24,12 @@ _os_stow_packages() {
   echo "${GREEN}Installed vendored borders binary to ~/.local/bin/borders (${arch})${NC}"
 }
 
-_os_configure() { : }
+_os_configure() {
+  _have mise || { echo "${RED}mise not installed; bootstrap installs it first${NC}"; return 1; }
+
+  mise install
+  mise reshim
+}
 
 _os_finalize() {
   desktoppr "$DOTS_DIR/macos/system/wallpaper/tokyo-night.jpg"

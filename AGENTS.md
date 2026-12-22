@@ -44,7 +44,7 @@ Packages at repo **root** are split two ways in `lib/shared.zsh`: `_stow_portabl
 | `borders` | `~/.config/borders/bordersrc` | Window border highlight (vendored binary copied to `~/.local/bin`) |
 | `ghostty` | `~/.config/ghostty/local.conf`, `~/.config/ghostty/ghostty-tmux.sh` | macOS Ghostty overrides (TokyoNight Moon, font-size 14, `macos-option-as-alt`, cmd unbinds) on top of the shared base |
 | `ssh` | `~/.ssh/config.d/personal.conf` | SSH config, macOS 1Password socket |
-| `mise` | `~/.config/mise/config.toml` | Disables mise's python (`[settings] disable_tools = ["python"]`) to avoid shim conflicts with pyenv — the old `python = "@system"` pin is deprecated (Linux uses `omarchy/mise` for tool manifest) |
+| `mise` | `~/.config/mise/config.toml` | Disables mise's python (`[settings] disable_tools = ["python"]`) to avoid shim conflicts with pyenv — the old `python = "@system"` pin is deprecated; `[tools] node = "lts"` is the macOS node version (`mise install` runs in `macos/setup.zsh:_os_configure`; Linux uses `omarchy/mise` for tool manifest) |
 | `zed` | `~/.config/zed/keymap.json` | macOS keymap verbatim (mac `cmd-*`); overlay on the shared `zed` package |
 
 **`omarchy/` (Linux only):**
@@ -119,7 +119,8 @@ On Omarchy (Arch Linux), zsh is the user shell (not bash). `omarchy/setup.zsh:_o
 
 ### Skills
 Defined in the separate `jlai403/skills` repo. Its `skills.yml` is the only config for them and no copy lives here. `install.sh` parses it and runs `npx skills add` for each entry, including that repo itself for personal skills like `coding-preferences`.
-`lib/shared.zsh` (`_install_skills`) runs that installer from `https://jlai.ca/skills`, which redirects to raw `install.sh` on `main`, so no skill logic lives in dotfiles. It needs `yq` (in Brewfile and Pkgfile) and `npx` (macOS: nvm, which the function loads when `npx` is missing; Linux: mise's node).
+`lib/shared.zsh` (`_install_skills`) runs that installer from `https://jlai.ca/skills`, which redirects to raw `install.sh` on `main`, so no skill logic lives in dotfiles. It needs `yq` (in Brewfile and Pkgfile) and `npx` (mise's node on both platforms, via mise shims on PATH).
+It also lints each `SKILL.md` with `python3` + `pyyaml` (`python3 -m pip install pyyaml` into the pyenv python); without it the lint exits 2 and the installer misreports "failed lint".
 Invoke it as `bash <(curl -fsSL https://jlai.ca/skills)`, never `curl … | bash`. Piped, a cold `npx` cache prompt reads script bytes off stdin and the install dies halfway. `install.sh` downloads `skills.yml` itself whenever it has no script path, so process substitution is still a curl install.
 
 **Zsh pitfalls**: an **unquoted** `$(...)` nested inside `${(...)}` (e.g. `${(f)$(grep ...)}`) has its lines joined with the first IFS char *before* the flag applies, collapsing everything into one element — always quote the substitution: `${(f)"$(...)"}`. (This silently broke `omarchy/Pkgfile` package parsing; `omarchy/setup.zsh:_os_install_apps` now uses the quoted form.) **Never name a local `path`**: zsh's `path` array is tied to `PATH`, so `local path` shadows it and subprocesses inside that function get an empty PATH (`command not found` for everything). (`lib/stow.zsh`'s `_snapshot_adopted` hit this; it uses `relpath`.) **A quoted array joins in zsh**: unlike bash, `"$files"` expands to one space-joined word, so `jq ... "$files"` receives a single bogus filename — use `"${files[@]}"` when passing an array as separate arguments (this silently broke `sync_private_mcp`).
@@ -225,7 +226,7 @@ WirePlumber state. Verify: `pactl get-default-source` shows the DSP node and a s
 - `macos/setup.zsh` / `omarchy/setup.zsh`: the four `_os_*` hooks — OS-specific bootstrap behavior goes here, never in `main.zsh` or `lib/`
 
 **Shell modules** (sourced by `~/.zshrc`):
-- `zsh/os/darwin.zsh` / `zsh/os/linux.zsh`: the only OS-aware shell files — platform `PATH`, `SSH_AUTH_SOCK`, `HOMEBREW_PREFIX`, `NVM_SH`/`NVM_COMPLETION`, `ZSH_PLUGIN_DIRS`, and mac-only aliases; sourced-if-present by `aliases/exports/sources` (guarded by `DOTFILES_OS`, so it runs once per shell)
+- `zsh/os/darwin.zsh` / `zsh/os/linux.zsh`: the only OS-aware shell files — platform `PATH`, `SSH_AUTH_SOCK`, `HOMEBREW_PREFIX`, `ZSH_PLUGIN_DIRS` (both put `~/.local/share/mise/shims` on PATH; node comes from mise), and mac-only aliases; sourced-if-present by `aliases/exports/sources` (guarded by `DOTFILES_OS`, so it runs once per shell)
 - `zsh/boot.zsh`: cached tool-init loader (`starship`/`atuin`/`zoxide`, cache under `~/.cache/zsh/init`, background refresh) + lazy `compinit`/bun/`_awsv` completion registration; called by `macos/zshrc/.zshrc`
 - `zsh/exports.zsh`: Environment variables, PATH, tool initialization
 - `zsh/aliases.zsh`: Command aliases and utility functions. Terragrunt aliases: `tgf` formats hcl + `tofu fmt --recursive` (`tofu fmt` == `terraform fmt`), `tg`/`tgo` run terragrunt on **OpenTofu** (what both manifests install), `tgt` is the terraform escape hatch — it only resolves where a `terraform` binary exists (macOS has one installed outside the Brewfile; Linux does not). terragrunt falls back to tofu on its own when no terraform is on `PATH`.
@@ -239,7 +240,7 @@ WirePlumber state. Verify: `pactl get-default-source` shows the DSP node and a s
 - Check file existence before modifications
 - Use echo with color codes for user feedback
 - Create backups before overwriting files
-- Use lazy loading for heavy tools (NVM, pyenv): keep the cheap shim PATH prepend eager, defer the expensive init (`load-nvm` / `load-pyenv` + `nvm()` / `pyenv()` wrappers) to first use
+- Use lazy loading for heavy tools (pyenv): keep the cheap shim PATH prepend eager, defer the expensive init (`load-pyenv` + `pyenv()` wrapper) to first use
 - Maintain alphabetical ordering within sections
 - Shared `zsh/*.zsh` modules must not branch on OS — platform-specific shell config belongs in `zsh/os/<os>.zsh`; platform-specific bootstrap behavior belongs in `$OS_DIR/setup.zsh`
 

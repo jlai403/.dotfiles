@@ -101,7 +101,7 @@ Modular configs sourced from `~/.zshrc`:
 
 - `zsh/os/darwin.zsh` / `zsh/os/linux.zsh` — the only OS-aware shell files (PATH, SSH agent, Homebrew/mise, plugin dirs, mac-only aliases); sourced if present
 - `zsh/boot.zsh` — cached tool-init loader (`starship`/`atuin`/`zoxide`) and lazy completion initialization
-- `zsh/exports.zsh` — environment variables, PATH, tool init (pyenv, NVM lazy-load)
+- `zsh/exports.zsh` — environment variables, PATH, tool init (pyenv lazy-load)
 - `zsh/aliases.zsh` — aliases and utility functions
 - `zsh/sources.zsh` — plugin sourcing (autosuggestions, syntax-highlighting)
 - `zsh/hooks.zsh` — hooks (auto-ls on cd, git auto-pull on checkout main)

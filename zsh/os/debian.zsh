@@ -1,6 +1,6 @@
 # Debian (headless dev box) shell layer. Sourced by the shared zsh modules
 # (aliases/exports/sources) through zsh/os/linux.zsh; the DOTFILES_OS guard
-# makes it run once per shell. No pyenv, no nvm, no bun: mise is the toolchain.
+# makes it run once per shell. No pyenv, no bun: mise is the toolchain.
 [[ -n "$DOTFILES_OS" ]] && return
 
 DOTFILES_OS=debian
