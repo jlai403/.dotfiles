@@ -18,6 +18,6 @@
     "sessionTokens": "current"
   },
   "providers": {
-    "off": []
+    "off": ["openrouter"]
   }
 }
