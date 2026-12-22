@@ -84,8 +84,6 @@ brew "lrzsz"
 brew "mise"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
-# Manage multiple Node.js versions
-brew "nvm"
 # Create, run, and share large language models (LLMs)
 brew "ollama"
 # Development kit for the Java programming language

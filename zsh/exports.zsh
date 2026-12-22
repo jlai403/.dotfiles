@@ -1,5 +1,5 @@
 # Shared shell environment. Platform values (PATH, SSH_AUTH_SOCK,
-# HOMEBREW_PREFIX, NVM_SH, ZSH_PLUGIN_DIRS) come from zsh/os/<os>.zsh.
+# HOMEBREW_PREFIX, ZSH_PLUGIN_DIRS) come from zsh/os/<os>.zsh.
 _dots_os="$HOME/.dotfiles/zsh/os/${(L)$(uname -s)}.zsh"
 [[ -f "$_dots_os" ]] && source "$_dots_os"
 unset _dots_os
@@ -22,21 +22,4 @@ if [[ -n "${PYENV_ROOT:-}" ]]; then
 
   # load pyenv on first call
   pyenv() { load-pyenv; pyenv "$@"; }
-fi
-
-if [[ -s "${NVM_SH:-}" ]]; then
-  load-nvm() {
-    # prevent re-sourcing
-    unset -f nvm node npm npx yarn pnpm
-    [ -s "$NVM_SH" ] && \. "$NVM_SH"
-    [ -n "${NVM_COMPLETION:-}" ] && [ -s "$NVM_COMPLETION" ] && \. "$NVM_COMPLETION"
-  }
-
-  # load nvm on first call
-  nvm()  { load-nvm; nvm "$@"; }
-  node() { load-nvm; node "$@"; }
-  npm()  { load-nvm; npm "$@"; }
-  npx()  { load-nvm; npx "$@"; }
-  yarn() { load-nvm; yarn "$@"; }
-  pnpm() { load-nvm; pnpm "$@"; }
 fi
