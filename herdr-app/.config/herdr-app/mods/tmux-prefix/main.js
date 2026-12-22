@@ -103,6 +103,8 @@ export default class TmuxPrefix extends View {
     if (m.control && e.key === "space") return this.sendPrefix(cx);
     const plain = !m.control && !m.alt && !m.platform;
     const key = plain ? (e.key_char ?? (m.shift && e.key.length === 1 ? e.key.toUpperCase() : e.key)) : e.key;
+    const chars = plain ? [key, e.key, m.shift && e.key.length === 1 ? e.key.toUpperCase() : e.key] : [];
+    const has = (k) => chars.includes(k);
     // Goto mode (prefix+w): digit jumps to that space; anything else hands the
     // rest of the chord to the picker mod.
     if (this.goto) {
@@ -113,7 +115,7 @@ export default class TmuxPrefix extends View {
     }
     // Resize mode lives in its own frameless mod (resize-jl): `r` is a normal
     // binding below, so nothing here renders while resizing.
-    if (plain && key === "w") {
+    if (has("w")) {
       this.repeat = false;
       this.goto = true;
       const generation = ++this.generation;
@@ -123,14 +125,14 @@ export default class TmuxPrefix extends View {
       cx.notify();
       return;
     }
-    if (plain && key === "?") {
+    if (has("?")) {
       this.all = !this.all;
       this.repeat = false;
       this.generation++;
       cx.notify();
       return;
     }
-    const binding = plain && BINDINGS.find((b) => b[0] === key);
+    const binding = BINDINGS.find((b) => has(b[0]));
     if (!binding) {
       const forwarded = this.repeat && plain && forwardKey(e, key);
       if (forwarded) return this.send(forwarded, cx);
