@@ -17,7 +17,7 @@ _stow_portable() {
 # Desktop packages: terminals, editors, TUI apps, window managers. Stowed by
 # macos/omarchy `_os_stow_packages`; headless platforms skip them.
 _stow_gui() {
-  mkdir -p ~/.config/ghostty ~/.config/cliamp ~/.config/herdr-app ~/.config/zed
+  mkdir -p ~/.config/ghostty ~/.config/cliamp ~/.config/herdr-app ~/.config/omniwm ~/.config/zed
 
   _stow cliamp ghostty nvim tmux zed television herdr-app
 }
