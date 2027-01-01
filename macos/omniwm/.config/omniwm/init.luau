@@ -10,14 +10,25 @@ bind_vim("J", "down")
 bind_vim("K", "up")
 bind_vim("L", "right")
 
-for _, letter in ipairs({ "A", "E", "W", "C", "N", "D", "M" }) do
-    local workspace = string.lower(letter)
-    wm.keymap.set("Option+" .. letter, wm.cmd.switchWorkspace(workspace))
-    wm.keymap.set("Control+Option+Command+" .. letter, wm.cmd.moveToWorkspace(workspace))
+local letterWorkspaces = {
+    { "A", 6 },
+    { "E", 7 },
+    { "W", 8 },
+    { "C", 9 },
+    { "N", 10 },
+    { "D", 11 },
+    { "M", 12 },
+}
+
+for _, entry in ipairs(letterWorkspaces) do
+    local letter = entry[1]
+    local number = entry[2]
+    wm.keymap.set("Option+" .. letter, wm.cmd.switchWorkspace(number))
+    wm.keymap.set("Control+Option+Command+" .. letter, wm.cmd.moveToWorkspace(number))
 end
 
-for _, number in ipairs({ "1", "2", "3", "4", "5" }) do
-    wm.keymap.set("Control+Option+Command+" .. number, wm.cmd.moveToWorkspace(number))
+for number = 1, 5 do
+    wm.keymap.set("Control+Option+Command+" .. tostring(number), wm.cmd.moveToWorkspace(number))
 end
 
 wm.keymap.set("Option+Slash", wm.cmd.setWorkspaceLayout("dwindle"))
