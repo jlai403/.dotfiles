@@ -137,4 +137,27 @@ for _, bundleId in ipairs(floatingApps) do
     wm.rule { bundleId = bundleId, layout = "float" }
 end
 
-wm.rule { bundleId = "com.mitchellh.ghostty", layout = "tile" }
+local terminalPassThrough = {
+    "Option+Left Arrow",
+    "Option+Right Arrow",
+    "Option+Up Arrow",
+    "Option+Down Arrow",
+    "Option+Return",
+    "Option+Shift+Left Arrow",
+    "Option+Shift+Right Arrow",
+    "Control+Option+Shift+Left Arrow",
+    "Control+Option+Shift+Right Arrow",
+    "Control+Option+Shift+Up Arrow",
+    "Control+Option+Shift+Down Arrow",
+}
+
+wm.rule {
+    bundleId = "com.mitchellh.ghostty",
+    layout = "tile",
+    passThrough = terminalPassThrough,
+}
+
+wm.rule {
+    bundleId = "dev.herdr.app",
+    passThrough = terminalPassThrough,
+}
