@@ -9,6 +9,7 @@ local settings: OmniWMSettings = {
     },
     gaps = {
         size = 14.0,
+        fullscreenUsesOuterGaps = true,
         outer = {
             left = 14.0,
             bottom = 14.0,
@@ -18,17 +19,18 @@ local settings: OmniWMSettings = {
     },
     borders = {
         enabled = true,
-        width = 4.0,
+        aboveWindows = true,
+        width = 2.0,
         color = {
-            red = 0.4784313725490196,
-            green = 0.6352941176470588,
-            blue = 0.9686274509803922,
+            red = 0.0,
+            green = 0.8117647058823529,
+            blue = 0.9019607843137255,
             alpha = 1.0,
         },
         darkColor = {
-            red = 0.4784313725490196,
-            green = 0.6352941176470588,
-            blue = 0.9686274509803922,
+            red = 0.0,
+            green = 0.8117647058823529,
+            blue = 0.9019607843137255,
             alpha = 1.0,
         },
     },
@@ -49,6 +51,9 @@ local settings: OmniWMSettings = {
     workspaceBar = {
         hideEmptyWorkspaces = true,
         windowLevel = "floating",
+    },
+    statusBar = {
+        pillStyle = false,
     },
 }
 return settings

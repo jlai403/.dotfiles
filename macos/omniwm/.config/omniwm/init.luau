@@ -161,3 +161,17 @@ wm.rule {
     bundleId = "dev.herdr.app",
     passThrough = terminalPassThrough,
 }
+
+local browserPassThrough = {
+    "Option+Left Arrow",
+    "Option+Right Arrow",
+    "Option+Up Arrow",
+    "Option+Down Arrow",
+    "Option+Shift+Left Arrow",
+    "Option+Shift+Right Arrow",
+}
+
+wm.rule {
+    bundleId = "app.zen-browser.zen",
+    passThrough = browserPassThrough,
+}
