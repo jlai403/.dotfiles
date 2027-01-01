@@ -8,12 +8,12 @@ local settings: OmniWMSettings = {
         moveMouseToFocusedWindow = true,
     },
     gaps = {
-        size = 10.0,
+        size = 14.0,
         outer = {
-            left = 10.0,
-            bottom = 10.0,
-            top = 10.0,
-            right = 10.0,
+            left = 14.0,
+            bottom = 14.0,
+            top = 14.0,
+            right = 14.0,
         },
     },
     borders = {
