@@ -126,7 +126,6 @@ configure_login_items() {
 	echo "${BGREEN}Configuring Login Items...${NC}"
 
 	local login_items=(
-		"/Applications/AeroSpace.app"
 		"/Applications/Doll.app"
 		"/Applications/Hyperkey.app"
 		"/Applications/OneDrive.app"

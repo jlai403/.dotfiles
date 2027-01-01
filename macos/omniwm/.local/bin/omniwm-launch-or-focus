@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:$PATH"
+
+cmd="${1:?usage: omniwm-launch-or-focus <command> [workspace]}"
+fallback_ws="${2:-}"
+omniwmctl="$(command -v omniwmctl || true)"
+[ -n "$omniwmctl" ] || { echo "omniwmctl not found" >&2; exit 1; }
+
+for pid in $(pgrep -x "$cmd" || true); do
+    apid="$pid"
+    while [ -n "$apid" ] && [ "$apid" -gt 1 ]; do
+        comm="$(ps -o comm= -p "$apid" | tr -d ' ')"
+        [[ "$comm" == *[Gg]hostty* ]] && break
+        apid="$(ps -o ppid= -p "$apid" | tr -d ' ')"
+    done
+    [ -n "$apid" ] && [ "$apid" -gt 1 ] || continue
+    window_id="$("$omniwmctl" query windows --bundle-id com.mitchellh.ghostty --format json 2>/dev/null | jq -r --argjson pid "$apid" '.. | objects | select(.pid? == $pid and .id? != null) | .id' | head -1 || true)"
+    if [ -n "$window_id" ] && [ "$window_id" != "null" ]; then
+        "$omniwmctl" window focus "$window_id"
+        exit 0
+    fi
+done
+
+[ -n "$fallback_ws" ] && "$omniwmctl" workspace focus-name "$fallback_ws"
+exec open -na Ghostty.app --args -e zsh -ic "$cmd"

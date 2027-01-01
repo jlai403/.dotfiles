@@ -192,6 +192,8 @@ cask "mongodb-compass"
 cask "notion"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
+# Tiling window manager
+cask "omniwm"
 # Control your tools with a few keystrokes
 cask "raycast"
 # Plugin for AWS CLI to start and end sessions that connect to managed instances
