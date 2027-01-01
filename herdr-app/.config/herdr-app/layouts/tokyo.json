@@ -4,6 +4,7 @@
     "name": "main",
     "version": "0.1.13"
   },
+  "theme": "tokyo-night",
   "type": "row",
   "children": [
     {
@@ -29,7 +30,7 @@
               "id": "spaces",
               "type": "block",
               "content": {
-                "mod": "spaces"
+                "mod": "spaces-jl"
               },
               "size": {
                 "weight": 1
@@ -98,17 +99,13 @@
                 "pane": {
                   "header": {
                     "content": {
-                      "mod": "pane"
+                      "mod": "pane-jl"
                     },
                     "reveal": "always",
                     "height": 30,
                     "position": "top"
                   },
                   "background": "background",
-                  "border": {
-                    "width": 1,
-                    "color": "border"
-                  },
                   "focus": {
                     "width": 1,
                     "color": "accent"
@@ -167,7 +164,7 @@
           "id": "status",
           "type": "block",
           "content": {
-            "mod": "workspace-status"
+            "mod": "workspace-status-jl"
           },
           "size": {
             "px": 28
@@ -182,10 +179,6 @@
     14,
     12
   ],
-  "divider": {
-    "width": 1,
-    "color": "border"
-  },
   "titlebar": "none",
   "traffic_lights": [
     12,

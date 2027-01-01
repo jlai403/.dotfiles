@@ -100,6 +100,11 @@ tasks:
       - defaults import com.xiaogd.Doll "{{.DOTS_DIR}}/macos/backups/doll/com.xiaogd.Doll.plist"
       - echo "Restored com.xiaogd.Doll.plist"
 
+  herdr:test:
+    desc: Run herdr-app mod key-handling tests (node --test)
+    cmds:
+      - node --test "{{.DOTS_DIR}}/herdr-app/tests/"
+
   skills:update:
     desc: Reinstall all skills via the jlai.ca/skills installer
     cmds:

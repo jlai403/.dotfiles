@@ -1,26 +1,11 @@
 import { View, div } from "gpui-kit";
 import { closeOverlay, focused, notify, props, run, terminals, terminalRows } from "herdr";
+import { WORD_MOTIONS, copyKeyAction } from "./keys.js";
 
-const MOVES = {
-  h: "left",
-  left: "left",
-  j: "down",
-  down: "down",
-  k: "up",
-  up: "up",
-  l: "right",
-  right: "right",
-  pageup: "page_up",
-  pagedown: "page_down",
-  home: "line_start",
-  end: "line_end",
-  "0": "line_start",
-};
 const POLL_MS = 10;
 const SETTLE_MS = 100;
 const START_TIMEOUT_MS = 80;
 const ROW_CHUNK = 128;
-const WORD_MOTIONS = ["w", "b", "e", "W", "B", "E"];
 
 const sameCell = (a, b) => Boolean(a && b && a.row === b.row && a.col === b.col);
 const sameSelection = (a, b) => Boolean(a && b && sameCell(a.start, b.start) && sameCell(a.end, b.end));
@@ -375,25 +360,8 @@ export default class CopyMode extends View {
 
   key(e, cx) {
     cx.stop_propagation();
-    const m = e.modifiers;
-    if (e.key === "escape") return this.enqueue("escape");
-    if (m.control && !m.alt && !m.platform) {
-      if (e.key === "u") return this.enqueue("page_up");
-      if (e.key === "d") return this.enqueue("page_down");
-      return;
-    }
-    if (m.control || m.alt || m.platform) return;
-    const baseKey = e.key === " " ? "space" : e.key;
-    const key = m.shift && baseKey.length === 1
-      ? (e.key_char && e.key_char.length === 1 ? e.key_char : baseKey.toUpperCase())
-      : baseKey;
-    if (m.shift && !WORD_MOTIONS.includes(key)) return;
-    const direction = MOVES[key];
-    if (direction) return this.enqueue(direction);
-    if (WORD_MOTIONS.includes(key)) return this.enqueue(key);
-    if (key === "v" || key === "space") return this.enqueue("select");
-    if (key === "y" || key === "enter") return this.enqueue("copy");
-    if (key === "q") return this.enqueue("quit");
+    const action = copyKeyAction(e);
+    if (action) return this.enqueue(action);
   }
 
   render() {

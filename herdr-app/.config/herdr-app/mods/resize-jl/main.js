@@ -3,20 +3,11 @@
 // app's toast states the mode. Opened by the tmux-prefix mod's `r` binding.
 import { View, div } from "gpui-kit";
 import { notify, props, closeOverlay, run } from "herdr";
+import { resizeDirection } from "./keys.js";
 
 const IDLE_MS = 1500;
 // Re-post the toast only after this long, so a burst of taps stays one toast.
 const TOAST_MS = 2500;
-const DIRECTIONS = {
-  h: "left",
-  j: "down",
-  k: "up",
-  l: "right",
-  left: "left",
-  down: "down",
-  up: "up",
-  right: "right",
-};
 
 export default class ResizeMode extends View {
   init(_props, cx) {
@@ -46,10 +37,7 @@ export default class ResizeMode extends View {
 
   key(e, cx) {
     cx.stop_propagation();
-    if (e.key === "escape") return this.leave();
-    const m = e.modifiers;
-    const plain = !m.control && !m.alt && !m.platform;
-    const direction = plain ? DIRECTIONS[e.key] : undefined;
+    const direction = resizeDirection(e);
     if (!direction) return this.leave();
     run("pane.resize", { direction });
     if (Date.now() - this.toastedAt > TOAST_MS) this.toast();

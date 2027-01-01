@@ -241,6 +241,7 @@ export default class Agents extends View {
     const byPriority = sort.id === "priority";
     const byMachine = sort.id === "machine";
     const machineOf = (a) => (a.address.includes("/") ? a.address.split("/")[0] : null);
+    const focusedMachine = spaces().find(s => s.active)?.machine ?? null;
     // This computer first, then remote machines by name.
     const machineNames = [...new Set(list.map(machineOf))];
     const machineAt = new Map([null, ...machineNames.filter(Boolean).sort()].map((m, i) => [m, i]));
@@ -405,44 +406,80 @@ export default class Agents extends View {
       });
     }
 
-    // A group's header; it folds the group. Folded, it says how many and the most urgent state.
+    // A group's header; it folds the group. A machine keeps one tint so its
+    // groups read apart at a glance; the rollup counts each state in the group.
+    const MACHINE_REMOTE = ["#2ac3de", "#bb9af7", "#ad8ee6", "#7dcfff"];
+    const machineHue = (m) => {
+      if (m === null) return t.accent;
+      let h = 0;
+      for (const c of m) h = (h * 31 + c.codePointAt(0)) >>> 0;
+      return MACHINE_REMOTE[h % MACHINE_REMOTE.length];
+    };
+    const rollup = (g) => {
+      const counts = { blocked: 0, working: 0, done: 0 };
+      for (const a of g.members) if (a.status in counts) counts[a.status]++;
+      const pill = (status) => h_flex().gap(4).items_center().h(17).px(5).rounded(5).bg(t[status] + "26")
+        .child(div().size(6).rounded(3).bg(t[status]))
+        .child(div().text_size(10.5).font_medium().text_color(t[status]).child(String(counts[status])));
+      return h_flex().gap(4).items_center().flex_none()
+        .when(counts.blocked > 0, (el) => el.child(pill("blocked")))
+        .when(counts.working > 0, (el) => el.child(pill("working")))
+        .when(counts.done > 0, (el) => el.child(pill("done")));
+    };
     const header = (g) => {
       const open = !this.folded.has(g.id);
-      const top = g.members.reduce((m, a) => ((RANK[a.status] ?? 0) > (RANK[m] ?? 0) ? a.status : m), null);
+      const pinned = g.id === "pinned";
+      const first = g.id === groups[0].id;
+      const machineGroup = byMachine && g.machine !== undefined && !pinned;
+      const inCard = g.head && (machineGroup || pinned);
+      const on = machineGroup && focusedMachine === g.machine;
+      const hue = pinned ? t.accent : machineGroup ? machineHue(g.machine) : (t[g.status] ?? t.dim);
       return h_flex()
         .id(g.id)
-        .px(8)
-        .pt(8)
-        .h(30)
         .flex_none()
-        .gap(6)
         .items_center()
-        .text_size(11)
-        .font_medium()
         .cursor_pointer()
-        .hover((s) => s.text_color(t.foreground))
+        .when(inCard, (el) => el.h(32).px(10).gap(7).text_size(13).font_semibold().rounded(8).hover((s) => s.bg(hue + "14")))
+        .when(!inCard, (el) => el.h(28).px(8).gap(6).text_size(12).font_semibold()
+          .when(!first, (e) => e.mt(4))
+          .hover((s) => s.text_color(t.foreground)))
         .on_click((_e, cx) => {
           open ? this.folded.add(g.id) : this.folded.delete(g.id);
           cx.notify();
         })
-        .when(g.machine !== undefined, (el) => el.child(svg(`mods/workspace-chrome/${g.machine ? "server" : "monitor"}.svg`).size(13).flex_none().text_color(t.dim)))
-        .child(div().truncate().text_color(t[g.status] ?? t.dim).child(g.label))
-        .when(byPriority || byMachine || !open, (el) => el.child(div().text_color(t.dim).child(String(g.members.length))))
+        .when(pinned, (el) => el.child(svg("mods/workspace-chrome/pin.svg").size(13).flex_none().text_color(hue)))
+        .when(machineGroup, (el) => el.child(div().w(2).h(14).rounded(1).flex_none().bg(hue + (on ? "ff" : "73"))))
+        .when(g.machine !== undefined, (el) => el.child(svg(`mods/workspace-chrome/${g.machine ? "server" : "monitor"}.svg`).size(14).flex_none().text_color(hue)))
+        .child(div().truncate().text_color(inCard ? (pinned ? t.accent : on ? t.foreground : t.muted) : hue).child(g.label))
+        .when(byPriority || byMachine || !open, (el) => el.child(div().text_size(11.5).font_medium().text_color(t.dim).child(String(g.members.length))))
         .child(div().flex_1())
-        .when(!open, (el) => el
-          .when(!byPriority && top && top !== "idle", (el) => el.child(this.status(t, { status: top }, true)))
-          .child(svg("mods/workspace-chrome/chevron-right.svg").size(11).flex_none().text_color(t.dim)));
+        .when(!byPriority, (el) => el.child(rollup(g)))
+        .when(!open, (el) => el.child(svg("mods/workspace-chrome/chevron-right.svg").size(11).flex_none().text_color(t.dim)));
+    };
+    const cardOf = (g, body) => {
+      const pinned = g.id === "pinned";
+      const hue = pinned ? t.accent : machineHue(g.machine);
+      const on = !pinned && focusedMachine === g.machine;
+      return v_flex().id(`card-${g.id}`).flex_none().rounded(10).border(1)
+        .border_color(pinned ? t.accent + "4d" : hue + (on ? "59" : "2e"))
+        .bg(pinned ? t.accent + "0c" : hue + (on ? "0e" : "08"))
+        .pb(4).mb(6)
+        .child(header(g))
+        .when(body.length > 0, (el) => el.child(v_flex().px(4).children(body)));
     };
     const rows = collapsed
       ? list.flatMap(withKids)
-      : groups.flatMap((g) => [...(g.head ? [header(g)] : []), ...(this.folded.has(g.id) ? [] : g.members.flatMap(withKids))]);
+      : groups.flatMap((g) => {
+          const body = this.folded.has(g.id) ? [] : g.members.flatMap(withKids);
+          const machineGroup = byMachine && g.machine !== undefined && g.id !== "pinned";
+          const card = g.head && (machineGroup || g.id === "pinned");
+          return card ? [cardOf(g, body)] : [...(g.head ? [header(g)] : []), ...body];
+        });
 
     return v_flex()
       .size_full()
       .min_h(0)
       .bg(t.chrome)
-      .border_t(1)
-      .border_color(t.border)
       .text_size(13)
       .when(!collapsed, (el) =>
         el.child(
@@ -454,7 +491,9 @@ export default class Agents extends View {
             .flex_none()
             .items_center()
             .justify_between()
-            .child(div().text_size(11.5).font_medium().text_color(t.dim).child("Agents"))
+            .child(h_flex().gap(6).items_center()
+              .child(div().size(6).rounded(3).bg(t.accent))
+              .child(div().text_size(11.5).font_medium().text_color(t.muted).child("Agents")))
             .child(
               div()
                 .id("ag-sort")
