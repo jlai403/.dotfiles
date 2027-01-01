@@ -61,11 +61,14 @@ async function both(a, b) {
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
 // Machine identity: cool hues only so they never read as blocked/done/warning.
 const MACHINE_REMOTE = ["#2ac3de", "#bb9af7", "#ad8ee6", "#7dcfff"];
+function machineIndex(m) {
+  if (!m) return -1;
+  const names = [...new Set([...machines().map((x) => x.name).filter(Boolean), m])].sort();
+  return names.indexOf(m) % MACHINE_REMOTE.length;
+}
 function machineHue(t, m) {
-  if (!m) return t.accent;
-  let h = 0;
-  for (const c of m) h = (h * 31 + c.codePointAt(0)) >>> 0;
-  return MACHINE_REMOTE[h % MACHINE_REMOTE.length];
+  const i = machineIndex(m);
+  return i < 0 ? t.accent : MACHINE_REMOTE[i];
 }
 
 // Keep the whole leading emoji in the avatar (same rule in spaces and picker).
@@ -754,7 +757,7 @@ export default class Spaces extends View {
       const icon = svg(`mods/workspace-chrome/${m ? "server" : "monitor"}.svg`).size(collapsed ? 13 : 14).flex_none().text_color(hue);
       const badge = div().absolute().right(-3).bottom(-2).size(6).rounded(3).border_1().border_color(t.chrome).bg(connected ? t.ansi2 : t.dim);
       const nameRow = h_flex().flex_1().min_w(0).gap(6).items_center()
-        .child(div().min_w(0).truncate().text_color(on ? t.foreground : t.muted).child(m ?? "This computer"))
+        .child(div().min_w(0).truncate().text_color(hue).child(m ?? "This computer"))
         .when(!connected && !rebuilt && !login, el => el.child(div().flex_none().text_size(11).font_medium().text_color(t.dim).child((machine?.state ?? "asleep").replace(/_/g, " "))))
         .when(rebuilt, el => el.child(h_flex().flex_none().gap(3).items_center().text_size(11).font_medium()
           .child(div().max_w(140).truncate().text_color(t.dim).child(repair?.error || "rebuilt ·"))
@@ -767,7 +770,7 @@ export default class Spaces extends View {
           .on_click((_e, cx) => { cx.stop_propagation(); run("space.new", { machine: m ?? "" }); }).child("+")));
       const head = h_flex().id(`machine-${m ?? "local"}`).flex_none().items_center()
         .when(collapsed, el => el.mt(4).w(RAIL_CELL).h(26).justify_center().rounded(6).gap(7).text_size(11).text_color(t.dim).tooltip(login ? `${m} needs a login: run ${login}. Click for Copy.` : m ? `${m} · ${connected ? "connected" : (machine?.state ?? "asleep").replace(/_/g, " ")}` : "This computer"))
-        .when(!collapsed, el => el.h(32).px(10).gap(8).text_size(13).font_semibold().rounded(8).hover(s => s.bg(hue + "14")))
+        .when(!collapsed, el => el.h(34).px(10).gap(8).text_size(13).font_semibold().rounded_t(10).bg(hue + "26").hover(s => s.bg(hue + "33")))
         .cursor_pointer()
         .on_click((_e, cx) => {
           if (collapsed && login) { run("app.settings", { section: "machines" }); return; }
@@ -778,7 +781,7 @@ export default class Spaces extends View {
         .when(machine?.keeps_running_after_logout === false, el => el.child(div().id(`machine-logout-${m}`)
           .flex_none().text_color(t.blocked).tooltip("Agents stop when you disconnect. Click for the fix.")
           .on_click((_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "machine-add", kind: "dialog", width: 560 }); }).child("⚠")))
-        .when(!collapsed, el => el.child(div().w(2).h(14).rounded(1).flex_none().bg(hue + (on ? "ff" : "73"))))
+        .when(!collapsed, el => el.child(div().w(3).h(16).rounded(1.5).flex_none().bg(hue + (on ? "ff" : "b3"))))
         .when(!collapsed, el => el.child(icon))
         .when(collapsed, el => el.child(div().relative().flex_none().child(icon).when(Boolean(m), el => el.child(badge))))
         .when(!collapsed, el => el.child(nameRow))
@@ -813,7 +816,7 @@ export default class Spaces extends View {
       } else {
         if (!folded && mine.some(r => r.w.active)) activeCard = out.length;
         out.push(v_flex().id(`machine-card-${m ?? "local"}`).flex_none().rounded(10).border(1)
-          .border_color(hue + (on ? "59" : "2e")).bg(hue + (on ? "0e" : "08")).pb(4).mb(6)
+          .border_color(hue + (on ? "a6" : "59")).bg(hue + (on ? "18" : "0d")).pb(4).mb(8)
           .child(head)
           .when(body.length > 0, el => el.child(v_flex().px(4).children(body))));
       }

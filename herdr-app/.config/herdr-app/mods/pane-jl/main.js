@@ -6,14 +6,13 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, layout, spaces } from "herdr";
+import { panes, props, run, theme, home, layout, spaces, machines } from "herdr";
 
 const MACHINE_REMOTE = ["#2ac3de", "#bb9af7", "#ad8ee6", "#7dcfff"];
 function machineHue(t, m) {
   if (!m) return t.accent;
-  let h = 0;
-  for (const c of m) h = (h * 31 + c.codePointAt(0)) >>> 0;
-  return MACHINE_REMOTE[h % MACHINE_REMOTE.length];
+  const names = [...new Set([...machines().map((x) => x.name).filter(Boolean), m])].sort();
+  return MACHINE_REMOTE[names.indexOf(m) % MACHINE_REMOTE.length];
 }
 function mix(a, b, w) {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));

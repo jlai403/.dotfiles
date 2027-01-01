@@ -1,15 +1,14 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { spaces, panes, machines, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
 
 // Machine identity: cool hues only so they never read as blocked/done/warning.
 const MACHINE_REMOTE = ["#2ac3de", "#bb9af7", "#ad8ee6", "#7dcfff"];
 const MACHINE_THEMES = ["tokyo-night-teal", "tokyo-night-purple", "tokyo-night-mauve", "tokyo-night-sky"];
 function machineIndex(m) {
   if (!m) return -1;
-  let h = 0;
-  for (const c of m) h = (h * 31 + c.codePointAt(0)) >>> 0;
-  return h % MACHINE_REMOTE.length;
+  const names = [...new Set([...machines().map((x) => x.name).filter(Boolean), m])].sort();
+  return names.indexOf(m) % MACHINE_REMOTE.length;
 }
 function machineHue(t, m) {
   const i = machineIndex(m);
@@ -133,7 +132,7 @@ export default class Tabs extends View {
       .on_scroll_wheel(e => { if (Math.abs(e.delta.y) >= 1) run(e.delta.y > 0 ? "tab.prev" : "tab.next"); })
       .child(h_flex().id("tab-scroll").flex_1().min_w(0).h_full().items_center().gap(3).overflow_x_scrollbar().children(shown.map(item)))
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
-      .child(h_flex().id("machine-pill").h(24).px(8).gap(5).rounded(6).flex_none().items_center().text_size(11.5).text_color(t.muted).bg(hue + "1a")
+      .child(h_flex().id("machine-pill").h(24).px(8).gap(5).rounded(6).flex_none().items_center().text_size(11.5).text_color(hue).bg(hue + "26")
         .tooltip(`Current machine: ${machine ?? "This computer"}`)
         .child(svg(`mods/workspace-chrome/${machine ? "server" : "monitor"}.svg`).size(13).flex_none().text_color(hue))
         .child(machine ?? "This computer"))

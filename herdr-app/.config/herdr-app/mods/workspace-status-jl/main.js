@@ -1,14 +1,13 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, agents, theme, run, window, keys } from "herdr";
+import { spaces, agents, machines, theme, run, window, keys } from "herdr";
 
 // Machine identity: cool hues only so they never read as blocked/done/warning.
 const MACHINE_REMOTE = ["#2ac3de", "#bb9af7", "#ad8ee6", "#7dcfff"];
 function machineHue(t, m) {
   if (!m) return t.accent;
-  let h = 0;
-  for (const c of m) h = (h * 31 + c.codePointAt(0)) >>> 0;
-  return MACHINE_REMOTE[h % MACHINE_REMOTE.length];
+  const names = [...new Set([...machines().map((x) => x.name).filter(Boolean), m])].sort();
+  return MACHINE_REMOTE[names.indexOf(m) % MACHINE_REMOTE.length];
 }
 
 function formatShortcut(keys, mac) {
@@ -73,7 +72,7 @@ export default class WorkspaceStatus extends View {
     const list = agents();
     const needs = list.filter(a => a.status === "blocked").length;
     const hue = machineHue(t, space?.machine ?? null);
-    const machine = h_flex().gap(5).items_center().h(20).px(7).rounded(6).bg(hue + "1a")
+    const machine = h_flex().gap(5).items_center().h(20).px(7).rounded(6).bg(hue + "26").text_color(hue)
       .child(svg(`mods/workspace-chrome/${space?.machine ? "server" : "monitor"}.svg`).size(13).text_color(hue))
       .child(space?.machine ?? "This computer");
     const label = (icon, text) => h_flex().gap(6).items_center().child(svg(`mods/workspace-chrome/${icon}.svg`).size(13)).child(text);
