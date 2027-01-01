@@ -48,6 +48,7 @@ local settings: OmniWMSettings = {
     },
     workspaceBar = {
         hideEmptyWorkspaces = true,
+        windowLevel = "floating",
     },
 }
 return settings
